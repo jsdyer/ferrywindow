@@ -1,229 +1,65 @@
-# CoolCode browser tool template
+# Ferry Window
 
-A starting point for independent tools at `coolcode.ca/<repo>/`: a working local-text
-example, responsive UI, Python standard-library build, Node tests, PR checks and Pages
-publication. No npm install is needed.
+By Jeffrey Dyer · [Open the illustrated guide](https://coolcode.ca/ferrywindow/)
 
-## Using the example
+Ferry Window is a pocket guide to Halifax Transit’s Alderney ferry between downtown Halifax and Dartmouth, Nova Scotia. Choose your departure terminal and the side you see when facing your destination. Tap any of the numbered illustrations, or play the 30-second preview. The scene is a suggested sequence of things to look for. It compresses distances and changes scale.
 
 <!-- coolcode:guide -->
-The page opens with four city names and three cleaned lines. Edit the repeated Halifax entry to see the result change, or replace the example with your own list.
+Leave Halifax and choose the right window. Select Georges Island to find out what lies beneath the hill. On the return trip, switch to the left window to see the same shore in reverse. Enter your full crossing video’s length to make subtitles, then adjust the cue times to match the footage.
 <!-- /coolcode:guide -->
 
-For a real tool, replace this paragraph with one or two plain-text sentences
-about an example, a limit or how to interpret the results. Keep the source,
-coverage, refresh behaviour and a worked example in this README as appropriate.
-When updating a tool, revise any details its behaviour has changed and keep the
-homepage's shorter data-source sentence in `tool.json` accurate.
-The hub imports the marked note into the catalogue README.
+## Use it on the ferry
 
-## One-time template setup
+- Choose **Save for offline use** while connected, wait for confirmation and bookmark the page. Reopen the same URL in the same browser. This saves the guide and artwork, including the subtitle editor. External links still need a connection. Browser storage limits or clearing site data can remove the saved copy.
+- Choose **Start clock** at departure. The guide assumes a uniform 12-minute trip. Drag the slider to choose another point. Reversing direction resets the trip. Changing windows preserves progress. Press **Restart** after a preview to begin at the dock.
+- **Use GPS** asks for browser location permission. It projects the current fix onto the straight segment between the two terminals. The time next to GPS indicates the equivalent point on the 12-minute timeline. The guide rejects fixes over 45 seconds old, over 240 m from the segment or with reported accuracy worse than 120 m. Rejection stops the watch. Tap **Use GPS** to retry.
+- The clock and GPS estimate progress. Neither establishes visibility. Fog, structures, the angle of the vessel and turns at the docks affect what you see. A distant island can be hard to pick out. A ship may be away for maintenance. Use official sources for boarding, navigation and service changes.
 
-Enable **Settings → General → Template repository** here. This repository does not
-need Pages enabled: its workflow builds/tests but intentionally skips deployment.
-New copies also skip deployment until `scripts/init.py` sets the tool ID to match
-their repository name. This lets you create the repo before configuring Pages.
+## Caption a crossing
 
-## Start a new tool
+Enter a duration of at least 15 seconds as minutes and seconds or hours, minutes and seconds. For a 2-minute Halifax-to-Dartmouth video from the right window, the Georges Island cue starts at 00:30. Replace it with 00:25 if the island enters your frame earlier. Each cue ends at the next cue, after seven seconds or at the end of the clip, whichever comes first. The editor rejects overlapping starts or times outside the recording.
 
-1. Select **Use this template → Create a new repository**, choose owner `jsdyer`,
-   a unique lowercase name such as `my-tool`, and public visibility.
-2. Clone the new repository. Use Python 3.12+ and Node 24+.
-3. Set the identity, using a slug that matches the repository name:
+Save the UTF-8 SubRip or WebVTT file and add it as a subtitle track in your editor or player. The suggestions use the guide’s selected side, direction and duration. They do not analyse footage or use GPS history. Changes survive window switches in the same tab. Changing video length resets all cue times. Reloading clears edits.
 
-```sh
-python3 scripts/init.py my-tool --title "My Tool" --description "Describe what this tool does." --theme clay
-```
+## Data and credits
 
-Choose a starting palette that suits the subject and varies the look of neighbouring tools.
-`clay` uses warm terracotta, `orchid` uses lavender, `cobalt` pairs blue with gold,
-and `lagoon` pairs deep teal with coral. Clay, orchid and the original `forest` adapt to
-dark mode. Cobalt and lagoon stay dark. Omitting `--theme` preserves the current choice.
-You can also edit `data-theme` directly on the HTML element. Replace the example layout
-and customize the palette in `web/style.css`. Check populated results, labels, focus and
-print output. Give each chart a text equivalent and distinguish series beyond colour.
+The edition reviewed on 25 December 2026 uses [Halifax Transit’s published schedule](https://www.halifax.ca/transportation/halifax-transit/ferry-service/alderney-ferry-schedule) and [static GTFS ZIP](https://gtfs.halifax.ca/static/google_transit.zip). Feed `2026_11_November_20261118` covers 30 November 2026 through 21 February 2027. On route `FerD`, all 229 trips in each direction have a 12-minute scheduled journey. The terminal coordinates are stop 1073 at 44.649983, −63.571292 and stop 1074 at 44.663801, −63.569957. These are the only location inputs from the feed. The guide uses the schedule as a reference and does not display service status.
 
-Review the category, tags and icon in `tool.json`. `access: "browser"` tells the main
-catalogue that the tool works immediately without installation. `--owner` supports a different
-GitHub owner, but only projects owned by `jsdyer` inherit the CoolCode domain.
+Contains information from Halifax Regional Municipality under the [Halifax Open Data Licence](https://data-hrm.hub.arcgis.com/pages/open-data-licence). This is an independent passenger guide. Halifax Transit has not endorsed it.
 
-4. Replace the example in `web/` and its tests. Open the real tool at a phone width. Can a
-   first-time visitor tell what is shown and try the main action? On a map, put the
-   selected place, meaning of the markers and observation date beside the map. On a
-   calculator, a labelled editable example can show the inputs and their result together.
-   If the tool needs the visitor’s own file or a live lookup, identify the input and what
-   they will get before asking for it. Update the privacy explanation, source attribution
-   and README for the finished tool. Keep the commitments link near the introduction on
-   the main page and each common-use page. Publish source and date details beside
-   data-backed results. Label external lookups and explain which inputs they send.
-5. Test and preview:
+The original illustration and suggested cue fractions are editorial. The documentary sources are [Historic Properties](https://www.historicproperties.ca/history), [Natural Resources Canada’s community energy guide, PDF page 246](https://natural-resources.canada.ca/sites/www.nrcan.gc.ca/files/canmetenergy/files/pubs/CommunityEnergyPlanningGuide_en.pdf#page=246), the [Royal Canadian Navy](https://www.canada.ca/en/navy/corporate/our-organization/structure/marlant.html), [Halifax Harbour Bridges](https://halifaxharbourbridges.ca/about/macdonaldhistory/), [Alderney Landing](https://www.alderneylanding.com/theatre/), the [Maritime Museum of the Atlantic](https://maritimemuseum.novascotia.ca/stories/css-acadia), Parks Canada’s [Georges Island](https://parks.canada.ca/lhn-nhs/ns/georges/info) and [Fort McNab](https://parks.canada.ca/lhn-nhs/ns/mcnab) histories, the [Shubenacadie Canal Commission](https://www.shubenacadiecanal.ca/how-the-marine-railway-worked) and [CityNews Halifax](https://halifax.citynews.ca/2013/10/11/torched-playground-rises-from-the-ashes/).
+
+## Privacy
+
+The guide sends no coordinates, caption timings or media to a server. No video is selected or uploaded. Location is opt-in. Device or browser location services may use the network. Hiding the page or stopping GPS ends the watch. The guide records no route history. External links open only when selected. On CoolCode the shared site script counts visits in aggregate. Offline saving registers a service worker scoped to this project and caches only its public assets. The browser can check for updated guide assets when online.
+
+## Build, self-host and test
+
+The site is static. Use Python 3.12 and Node 24 for the same setup as CI. No third-party app packages or remote data are needed to build it.
 
 ```sh
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
-python3 -m http.server 8000 --directory dist
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open `http://localhost:8000/`. The example trims lines, skips blanks and removes exact
-duplicates, preserving first-seen order and capitalization. It processes the text in tab memory. Update that explanation if your app behaves differently.
+Open [localhost](http://127.0.0.1:8000/). Serve the contents of `dist/` from a dedicated path ending in a slash. Keep all file names intact and serve `.mjs` and `.js` with a JavaScript MIME type. Offline saving and GPS require HTTPS or localhost and browser support. For a separate installation, change `source` in `tool.json` to your own HTTPS repository before building. This omits the CoolCode-only navigation, metadata URLs, counters and reporting. The shared `/assets/tool-metrics.js` may return 404 on a local preview of the original manifest. Its absence does not affect the guide.
 
-CI also tests the browser flow and mobile layout at a project subpath. Replace the
-sample assertions in `tests/browser_smoke.py` when implementing your own UI. To run
-that check locally (optional for ordinary preview):
+For browser checks, build first, then run the following in an isolated Python environment.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
 python3 -m pip install -r tests/browser-requirements.txt
-python3 -m playwright install --with-deps chromium
+python3 -m playwright install chromium
 python3 tests/browser_smoke.py
 ```
 
-Playwright is a test-only dependency; the app and its static build do not use it.
+An existing compatible Chrome binary can be selected via `CHROMIUM_PATH`. The tests exercise both travel directions, narrow screens, simulated location, an out-of-route rejection, subtitle downloads and a new offline tab. They do not test GPS reception on the water.
 
 ## Expand or customize
 
-Every implemented tool should replace this section with its actual configuration
-path and a working example. A small `config.json` can hold default entities,
-query presets, source choices and request limits. Those defaults should be useful
-starting points, while visitors can enter other valid inputs whenever the source
-supports them. Keep provider limits explicit and separate from the starter list.
-
-Derive counts, filters and item validation from the current data. Do not require
-exactly the initial number of items. Add a test that expands the configuration,
-and keep historical captures readable when their coverage differs from today's
-watchlist. Display the selected capture date accurately.
-
-Document which changes need only a normal code push and which also need a data
-refresh. Include the refresh command or exact GitHub workflow and input, followed
-by the publication step. A successful code build need not mean a new collection
-has been fetched. The starter itself has no external collection or refresh.
-
-## Navigation on public pages
-
-Every public page that can be opened directly should show the current tool
-home link and the CoolCode search box. This includes results, records, maps,
-guides and source notes. Keep ordinary HTML links usable without JavaScript.
-
-Run all page generators before `finish_navigation(stage)`. For initialized
-CoolCode projects this adds the finder alone where neither shared bundle
-already supplies it. It leaves visit counting unchanged. Redirects and HTML
-fragments are skipped. Mark isolated inputs, embed-only documents and
-standalone exports with `data-no-coolcode-layout` on the body and leave out
-shared scripts there. Shared navigation hides in frames and print. Verify
-one nested URL on the published site, including keyboard use and mobile width.
-
-## Publish and register
-
-When the actual tool is ready, in the **new tool repository** set **Settings → Pages → Build and deployment →
-Source → GitHub Actions**. Push to `main`, or manually run **Browser tool · Check and
-publish** after enabling Pages. If the initial deployment ran before Pages was enabled,
-enable it and rerun. PRs only check/build and provide a downloadable preview artifact.
-
-Keep `{{VISIT_COUNTER}}` in the page head and `{{ISSUE_LINK}}` in the footer when replacing the starter UI. The build enables these for initialized CoolCode repositories. The shared counter records aggregate opens on coolcode.ca by public tool ID. Toolbox inputs and URL parameters are excluded. The issue link opens a reporting form with the tool already selected.
-
-Keep app-owned asset paths and module imports relative. Check `https://coolcode.ca/my-tool/`.
-Do not add a CNAME or set `coolcode.ca` as this project's custom domain; the account
-site supplies it. Only successful `main` builds deploy.
-
-After verifying the app, copy the reviewed object from `tool.json` into `data/tools.json`
-in [the main site](https://github.com/jsdyer/jsdyer.github.io). Each tool still builds
-independently. The hub generates the visitor Worker ID list, watchdog targets and sitemap; deploy and verify the affected services before considering the release complete. Update the hub record when listing metadata changes; the hub is the
-authority for discovery. Every change must follow the [mandatory lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md). App-only changes may leave integrations unchanged, but this must be checked; documentation, source fields, schedules and registration changes also require the hub update.
-
-The main site separates **Use in your browser** from **Install yourself**. An app
-that asks for a file is still a browser tool. Standalone Linux packages should start
-in their own repositories with their own build/release workflow, rather than copying
-this browser-only scaffold. Their hub record uses `access: "install"`, links to an
-installation guide, and includes `requirements`.
-
-## Files
-
-| Path | Purpose |
-| --- | --- |
-| `tool.json` | Page metadata and a ready-to-copy catalogue record |
-| `web/` | HTML, responsive CSS, DOM interactions and separate model logic |
-| `scripts/build.py` | Escape metadata and build `web/` into `dist/` |
-| `scripts/init.py` | Set a new project's identity |
-| `scripts/add_schedule_guard.py` | Add an opt-in guard for explicitly selected scheduled collectors |
-| `tests/` | Application and builder tests |
-| `.github/workflows/pages.yml` | Check PRs and publish successful main builds |
-| `AGENTS.md` | Instructions for future coding work |
-
-Namespace optional storage as `coolcode:<tool-id>:<key>`; CoolCode paths share a
-browser origin. Don't save pasted text/uploads by default. Document external APIs
-and send only the information needed for the selected action. Never embed secrets.
-
-Scheduled refresh is opt-in. Validate source data before deploying, display its date,
-and preserve the last good deployment on failure. Public-repository schedules can
-stop after 60 days without repository activity.
-
-When adding a collector with `on.schedule`, also keep `workflow_dispatch` available
-for the independent Linux server scheduler. Generate a separate schedule guard,
-listing every scheduled collector in the repository:
-
-```sh
-python3 scripts/add_schedule_guard.py --repository jsdyer/my-tool .github/workflows/pages.yml
-```
-
-Replace the repository and workflow paths with the real values. Review the generated
-allowlist, commit `.github/workflows/schedule-guard.yml`, and verify its first push
-run. Re-run the command with the complete list when adding, renaming or removing a
-collector. The guard runs weekly, independently of collector failures, and calls
-GitHub's enable-workflow API for those paths and itself. It restores workflows
-disabled for inactivity and preserves manually disabled workflows. It does not
-fetch data, create dummy commits or change source/check timestamps.
-
-This is an interim mitigation: GitHub does not document active-workflow renewal as
-a permanent exemption, and scheduled runs can be delayed or dropped. Register the
-collector and its freshness expectations in the independent server scheduler too.
-Document its real data check, collection and publication steps in the tool README.
-The starter has no scheduled collector and therefore ships no recurring guard job.
-
-Templates don't propagate future edits automatically. Adopt fixes explicitly and
-consider a versioned reusable workflow once several tools confirm the shared process.
-Choose and add the intended software license before distributing a new project.
-
-## Search metadata
-
-Initialize the page title with a concise task phrase, while keeping the creative
-app name in `--title`:
-
-```sh
-python3 scripts/init.py line-cleaner --title "Line Cleaner" --description "Trim lines and remove exact duplicates in your browser." --search-title "Trim Lines & Remove Duplicates"
-```
-
-The build adds static `WebApplication` JSON-LD, a free CAD offer and social metadata.
-For initialized jsdyer tools it also adds the canonical CoolCode URL. Forks and the
-uninitialized template do not claim a CoolCode canonical. Review the application
-category in `scripts/build.py` when adapting the tool; the starter is a utility.
-Do not invent ratings or reviews. Search markup does not guarantee a rich result.
-
-For a saved public dataset, pass Dataset objects to `add_search_metadata` from the
-app builder, with actual source attribution, licence, coverage and download URLs.
-Derive counts and dates from the same snapshot used by the app and show those details
-on the page. Keep source edition, retrieval and page-build time distinct. Omit an
-unknown source modification date instead of setting it to the current build time.
-Read the hub's `docs/search-discovery.md` for the release checklist.
-
-## Publish a preconfigured common-use page
-
-Choose a task that works on arrival. Give it its own HTML title, heading, short description, and a starting result a visitor can change. The starter can build reviewed pages from a repository-level `common-pages/` directory. The optional example under `examples/` cleans a duplicate city list and shows the original and cleaned values in its first HTML response.
-
-To preview the example with the starter application:
-
-```sh
-cp -r examples/common-pages common-pages
-python3 scripts/build.py
-python3 -m http.server 8000 --directory dist
-```
-
-Open `http://localhost:8000/remove-duplicate-cities/` and edit the list. New tools can use their own calculator, filters and source data in place of this example. For each published page:
-
-1. Add its directory slug, task title and description to `common-pages/manifest.json` and its HTML to `common-pages/<slug>.html`. The builder accepts one lowercase slug per page.
-2. Reference shared assets through `{{ASSET_PREFIX}}` in that HTML, retain the root tool ID and reporting placeholders, and use relative links within the tool. The builder generates that page's canonical and social metadata. The primary landing page keeps its existing search title. The root page's `<!-- common-use-links -->` marker renders links to the configured pages.
-3. Test the working preset from its actual directory. Check its static result, editable inputs, canonical, assets and stats ID. A tool that generates its own pages can perform these same checks in its custom builder.
-4. Add a matching entry to the existing tool's hub record in `data/tools.json`, for example `"use_cases": [{"title": "Remove duplicate cities from a list", "path": "remove-duplicate-cities/"}]`. Push the working app, verify the public URL, then publish its catalogue and sitemap entry.
-
-The default build publishes only the main tool. Publishing an example requires explicitly copying or authoring its definitions. Keep personal inputs and transient combinations out of common-use URLs.
+1. Edit `web/route.mjs`. Each sight has a bank, fraction along the Halifax-to-Alderney trip, illustration ID, name, spotting tip, historical note, caption, source and URL. Use a unique fraction between 0 and 1 within each bank. Leave enough spacing for distinct cues in a 15-second video. The guide sorts and reverses the entries, builds the source list, derives totals and generates subtitle rows. The model tests add a sixth sight to one side.
+2. Add a matching symbol to `web/sights.svg`, using a 200 by 170 view box with the shoreline at the bottom. Check tap sizes on a phone if expanding the list. The background, ferry and tab icon are separate SVGs. Add any new asset files to the list in `web/offline.js`. The builder computes the cache version after generating navigation and search metadata.
+3. For a route review, download the GTFS ZIP linked above. Check the edition in `feed_info.txt`. Match the route ID in `routes.txt` to `trips.txt`, then compare stop 1073 and 1074 entries per trip in `stop_times.txt`. Subtract origin departure from destination arrival. Check coordinates in `stops.txt` and review the path against `shapes.txt`. The projection assumes a short, nearly straight route. For a different route, review the model and orientation rules before reusing it.
+4. Check each source and sight in both directions. Update the reviewed date, feed, timing, terminal positions, preview speed or GPS limits in `web/route.mjs` when warranted. Revise the guide text, tests and manifest to match. Keep prior editions in Git history. This reviewed guide has no scheduled data collection. Run all tests, rebuild and preview before publication.
+5. Enable GitHub Pages with GitHub Actions as its source. The existing workflow checks pull requests and publishes successful builds from `main`. Serve only `dist/` and never commit the generated folder. Check the public page and offline reload, then follow the [CoolCode tool lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md) to sync catalogue, guide, coverage and monitoring.

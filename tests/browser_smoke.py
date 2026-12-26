@@ -1,16 +1,14 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Run the built guide under a project path. All position fixes are simulated."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -21,72 +19,101 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
+    with tempfile.TemporaryDirectory() as temp:
+        shutil.copytree(ROOT / "dist", Path(temp) / "ferrywindow")
+        assets = Path(temp) / "assets"
+        assets.mkdir()
+        (assets / "tool-metrics.js").write_text("// optional shared tools")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temp))
         threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_port}/ferrywindow/"
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
+                browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
+                                            args=["--no-proxy-server"])
+                ctx = browser.new_context(viewport={"width": 1280, "height": 970},
+                                          permissions=["geolocation"],
+                                          geolocation={"latitude": 44.656892,
+                                                       "longitude": -63.5706245, "accuracy": 3})
+                page = ctx.new_page()
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
+                page.goto(url)
+                page.wait_for_selector("#places button")
+                assert page.inner_text("#sight") == "Historic Properties"
+                initial = page.locator("#boat").bounding_box()["x"]
+                page.screenshot(path=screenshots / "desktop.png", full_page=True)
+                page.locator("#progress").press("End")
+                assert page.inner_text("#sight") == "Alderney Landing"
+                assert page.locator("#boat").bounding_box()["x"] > initial + 300
+                page.click("#prev")
+                assert page.inner_text("#sight") == "Macdonald Bridge"
+                page.click("input[value=alderney] + span")
+                assert page.inner_text("#sight") == "Ferry Terminal Park"
+                page.click("input[value=right] + span")
+                assert page.inner_text("#sight") == "Alderney Landing"
+                page.click("#demo")
+                page.wait_for_function("document.querySelector('#progress').valueAsNumber > 2")
+                page.click("#demo")
+                assert page.inner_text("#mode").startswith("Paused")
+                page.click("#reset")
+                page.click("#clock")
+                page.wait_for_function("document.querySelector('#progress').valueAsNumber > 0")
+                page.click("#clock")
+                page.click("#gps")
+                page.wait_for_function("document.querySelector('#percent').textContent === '50%'")
+                assert page.inner_text("#sight") == "Halifax Dockyard"
+                page.click("#gps")
+                ctx.set_geolocation({"latitude": 49.25, "longitude": -123.1})
+                page.click("#gps")
+                page.wait_for_function("document.querySelector('#status').textContent.includes('Outside')")
+                assert page.inner_text("#gps") == "Use GPS"
                 page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                for mode in ("light", "dark"):
-                    page.emulate_media(color_scheme=mode)
-                    for theme in ("forest", "clay", "orchid", "lagoon", "cobalt"):
-                        ratios = page.evaluate("""theme => {
-                          document.documentElement.dataset.theme = theme;
-                          function luminance(rgb) {
-                            const values = rgb.match(/[0-9]+/g).slice(0,3).map(n => n/255)
-                              .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-                            return .2126*values[0]+.7152*values[1]+.0722*values[2];
-                          }
-                          return [['body','body'],['#status','section'],['#input','#input'],['#sample','#sample']]
-                            .map(([fg,bg]) => {
-                              const a=luminance(getComputedStyle(document.querySelector(fg)).color);
-                              const b=luminance(getComputedStyle(document.querySelector(bg)).backgroundColor);
-                              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-                            });
-                        }""", theme)
-                        assert min(ratios) >= 4.5, (theme, mode, ratios)
+                page.goto(url)
+                page.click("input[value=right] + span")
+                page.locator("#places button").nth(1).click()
+                assert page.inner_text("#sight") == "Georges Island"
+                assert page.locator("#sight").bounding_box()["y"] < 844
+                page.screenshot(path=screenshots / "mobile.png", full_page=True)
+                page.fill("#duration", "bad")
+                assert page.is_disabled("[data-format=srt]")
+                page.fill("#duration", "02:00")
+                second = page.locator("#cues input").nth(1)
+                assert second.input_value() == "00:30"
+                second.fill("00:01")
+                assert page.is_disabled("[data-format=vtt]")
+                second.fill("00:25")
+                page.click("input[value=left] + span")
+                page.click("input[value=right] + span")
+                assert second.input_value() == "00:25"
+                for fmt, sep in (("srt", ","), ("vtt", ".")):
+                    with page.expect_download() as file:
+                        page.click(f"[data-format={fmt}]")
+                    assert file.value.suggested_filename == "ferry-halifax-right." + fmt
+                    result = file.value.path().read_text()
+                    assert "Georges Island" in result and f"00:00:25{sep}000" in result
+                page.click('a[href="#sources"]')
+                assert page.locator("#sources").evaluate("node => node.open")
+                for width in [320, 360, 420, 512, 760, 940, 1280]:
+                    page.set_viewport_size({"width": width, "height": 880})
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+                page.emulate_media(media="print")
+                assert not page.locator("#demo").is_visible()
+                page.emulate_media(media="screen")
+                page.click("#offline")
+                page.wait_for_function("document.querySelector('#offlineStatus').textContent.startsWith('Saved.')")
+                ctx.set_offline(True)
+                offline = ctx.new_page()
+                offline.goto(url)
+                offline.click("#next")
+                assert offline.inner_text("#sight") == "Purdy’s Wharf"
+                assert offline.evaluate("document.getElementById('places').querySelector('use').getBBox().width > 0")
                 assert not errors, errors
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
+            print("Browser checks passed for guide, controls, GPS, subtitles, print and offline replay")
         finally:
             server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 """Build a browser tool using Python's standard library; no network required."""
 from html import escape
 import json
+import hashlib
 from pathlib import Path
 import re
 import shutil
@@ -93,7 +94,7 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="TravelApplication")
 
 
 def build(root=ROOT):
@@ -130,6 +131,14 @@ def build(root=ROOT):
             (directory / "index.html").write_text(body, encoding="utf-8")
         if is_coolcode(tool):
             finish_navigation(stage)
+        # New content yields a new, atomically cached offline guide.
+        worker = stage / "offline.js"
+        digest = hashlib.sha256()
+        for asset in sorted(stage.iterdir()):
+            if asset.is_file() and asset != worker:
+                digest.update(asset.name.encode())
+                digest.update(asset.read_bytes())
+        worker.write_text(worker.read_text().replace("__ASSET_VERSION__", digest.hexdigest()[:16]))
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

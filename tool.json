@@ -1,16 +1,28 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "ferrywindow",
+  "title": "Ferry Window",
+  "description": "Pick a side of the Alderney ferry to spot Halifax Harbour landmarks. Follow along offline or make subtitles for your crossing video.",
+  "category": "places",
+  "tags": [
+    "Halifax",
+    "Dartmouth",
+    "Alderney",
+    "ferry",
+    "Nova Scotia",
+    "landmarks",
+    "offline",
+    "video subtitles",
+    "harbour",
+    "GPS",
+    "SRT"
+  ],
+  "icon": "anchor",
+  "url": "/ferrywindow/",
+  "source": "https://github.com/jsdyer/ferrywindow",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Halifax Transit supplies the route endpoints and scheduled duration. Local museums, Parks Canada and waterfront groups document the sights."
   }
 }
